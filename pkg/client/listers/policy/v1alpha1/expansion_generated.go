@@ -20,6 +20,10 @@ package v1alpha1
 // ClusterImagePolicyLister.
 type ClusterImagePolicyListerExpansion interface{}
 
+// ClusterChartPolicyListerExpansion allows custom methods to be added to
+// ClusterChartPolicyLister.
+type ClusterChartPolicyListerExpansion interface{}
+
 // TrustRootListerExpansion allows custom methods to be added to
 // TrustRootLister.
 type TrustRootListerExpansion interface{}

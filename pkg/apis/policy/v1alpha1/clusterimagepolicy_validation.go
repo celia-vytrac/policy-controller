@@ -191,11 +191,12 @@ func (key *KeyRef) Validate(_ context.Context) *apis.FieldError {
 
 func (keyless *KeylessRef) Validate(ctx context.Context) *apis.FieldError {
 	var errs *apis.FieldError
-	if keyless.URL == nil && keyless.CACert == nil {
-		errs = errs.Also(apis.ErrMissingOneOf("url", "ca-cert"))
+	// Allow trustRootRef as an alternative to url or ca-cert
+	if keyless.URL == nil && keyless.CACert == nil && keyless.TrustRootRef == "" {
+		errs = errs.Also(apis.ErrMissingOneOf("url", "ca-cert", "trustRootRef"))
 	}
 
-	// TODO: Are these really mutually exclusive?
+	// URL and CACert are mutually exclusive (trustRootRef can coexist with neither)
 	if keyless.URL != nil && keyless.CACert != nil {
 		errs = errs.Also(apis.ErrMultipleOneOf("url", "ca-cert"))
 	}

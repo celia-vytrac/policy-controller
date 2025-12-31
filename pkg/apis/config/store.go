@@ -27,6 +27,7 @@ type cfgKey struct{}
 // +k8s:deepcopy-gen=false
 type Config struct {
 	ImagePolicyConfig  *ImagePolicyConfig
+	ChartPolicyConfig  *ChartPolicyConfig
 	SigstoreKeysConfig *SigstoreKeysMap
 }
 
@@ -46,9 +47,11 @@ func FromContextOrDefaults(ctx context.Context) *Config {
 		return cfg
 	}
 	config, _ := NewImagePoliciesConfigFromMap(map[string]string{})
+	chartConfig, _ := NewChartPoliciesConfigFromMap(map[string]string{})
 	sigstoreKeysMap, _ := NewSigstoreKeysFromMap(map[string]string{})
 	return &Config{
 		ImagePolicyConfig:  config,
+		ChartPolicyConfig:  chartConfig,
 		SigstoreKeysConfig: sigstoreKeysMap,
 	}
 }
@@ -73,6 +76,7 @@ func NewStore(logger configmap.Logger, onAfterStore ...func(name string, value i
 			logger,
 			configmap.Constructors{
 				ImagePoliciesConfigName: NewImagePoliciesConfigFromConfigMap,
+				ChartPoliciesConfigName: NewChartPoliciesConfigFromConfigMap,
 				SigstoreKeysConfigName:  NewSigstoreKeysFromConfigMap,
 			},
 			onAfterStore...,
@@ -89,8 +93,17 @@ func (s *Store) ToContext(ctx context.Context) context.Context {
 
 // Load creates a Config from the current config state of the Store.
 func (s *Store) Load() *Config {
-	return &Config{
-		ImagePolicyConfig:  s.UntypedLoad(ImagePoliciesConfigName).(*ImagePolicyConfig),
-		SigstoreKeysConfig: s.UntypedLoad(SigstoreKeysConfigName).(*SigstoreKeysMap),
+	cfg := &Config{}
+
+	if ipc := s.UntypedLoad(ImagePoliciesConfigName); ipc != nil {
+		cfg.ImagePolicyConfig = ipc.(*ImagePolicyConfig)
 	}
+	if cpc := s.UntypedLoad(ChartPoliciesConfigName); cpc != nil {
+		cfg.ChartPolicyConfig = cpc.(*ChartPolicyConfig)
+	}
+	if skc := s.UntypedLoad(SigstoreKeysConfigName); skc != nil {
+		cfg.SigstoreKeysConfig = skc.(*SigstoreKeysMap)
+	}
+
+	return cfg
 }

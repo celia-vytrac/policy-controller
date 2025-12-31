@@ -16,6 +16,8 @@
 
 package v1alpha1
 
+type ClusterChartPolicyExpansion interface{}
+
 type ClusterImagePolicyExpansion interface{}
 
 type TrustRootExpansion interface{}

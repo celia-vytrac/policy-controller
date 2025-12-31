@@ -1,0 +1,74 @@
+# Copyright 2025 The Sigstore Authors.
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# Webhook for validating ClusterChartPolicy CRD objects
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingWebhookConfiguration
+metadata:
+  name: defaulting.clusterchartpolicy.sigstore.dev
+webhooks:
+  - admissionReviewVersions:
+      - v1
+    clientConfig:
+      service:
+        name: webhook
+        namespace: cosign-system
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    name: defaulting.clusterchartpolicy.sigstore.dev
+    sideEffects: None
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: validating.clusterchartpolicy.sigstore.dev
+webhooks:
+  - admissionReviewVersions:
+      - v1
+    clientConfig:
+      service:
+        name: webhook
+        namespace: cosign-system
+    failurePolicy: Fail
+    matchPolicy: Equivalent
+    name: validating.clusterchartpolicy.sigstore.dev
+    sideEffects: None
+---
+# Webhook for validating ArgoCD Application chart signatures
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: chart-policy.sigstore.dev
+webhooks:
+- name: chart-policy.sigstore.dev
+  namespaceSelector:
+    # The webhook should only apply to namespaces that opt-in
+    matchExpressions:
+    - key: chart-policy.sigstore.dev/include
+      operator: In
+      values: ["true"]
+  rules:
+  - apiGroups: ["argoproj.io"]
+    apiVersions: ["v1alpha1"]
+    operations: ["CREATE", "UPDATE"]
+    resources: ["applications"]
+    scope: Namespaced
+  admissionReviewVersions: [v1]
+  clientConfig:
+    service:
+      name: webhook
+      namespace: cosign-system
+  failurePolicy: Fail
+  sideEffects: None
+  timeoutSeconds: 25

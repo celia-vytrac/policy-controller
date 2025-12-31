@@ -42,6 +42,8 @@ const (
 
 	NoMatchPolicyKey = "no-match-policy"
 
+	NoMatchPolicyChartsKey = "no-match-policy-charts"
+
 	FailOnEmptyAuthorities = "fail-on-empty-authorities"
 
 	EnableOCI11 = "enable-oci11"
@@ -56,6 +58,9 @@ type PolicyControllerConfig struct {
 	// NoMatchPolicy says what do in the case where an image does not match
 	// any policy.
 	NoMatchPolicy string `json:"no-match-policy"`
+	// NoMatchPolicyCharts says what do in the case where a chart does not
+	// match any policy.
+	NoMatchPolicyCharts string `json:"no-match-policy-charts"`
 	// FailOnEmptyAuthorities configures the validating webhook to allow creating CIP without a list authorities
 	FailOnEmptyAuthorities bool `json:"fail-on-empty-authorities"`
 	// EnableOCI11 enables experimental OCI 1.1 referrers API for attestation discovery
@@ -63,7 +68,11 @@ type PolicyControllerConfig struct {
 }
 
 func NewPolicyControllerConfigFromMap(data map[string]string) (*PolicyControllerConfig, error) {
-	ret := &PolicyControllerConfig{NoMatchPolicy: "deny", FailOnEmptyAuthorities: true}
+	ret := &PolicyControllerConfig{
+		NoMatchPolicy:          DenyAll,
+		NoMatchPolicyCharts:    DenyAll,
+		FailOnEmptyAuthorities: true,
+	}
 	switch data[NoMatchPolicyKey] {
 	case DenyAll:
 		ret.NoMatchPolicy = DenyAll
@@ -73,6 +82,16 @@ func NewPolicyControllerConfigFromMap(data map[string]string) (*PolicyController
 		ret.NoMatchPolicy = WarnAll
 	default:
 		ret.NoMatchPolicy = DenyAll
+	}
+	switch data[NoMatchPolicyChartsKey] {
+	case DenyAll:
+		ret.NoMatchPolicyCharts = DenyAll
+	case AllowAll:
+		ret.NoMatchPolicyCharts = AllowAll
+	case WarnAll:
+		ret.NoMatchPolicyCharts = WarnAll
+	default:
+		ret.NoMatchPolicyCharts = DenyAll
 	}
 	if val, ok := data[FailOnEmptyAuthorities]; ok {
 		var err error
@@ -113,6 +132,7 @@ func FromContextOrDefaults(ctx context.Context) *PolicyControllerConfig {
 	}
 	return &PolicyControllerConfig{
 		NoMatchPolicy:          DenyAll,
+		NoMatchPolicyCharts:    DenyAll,
 		FailOnEmptyAuthorities: true,
 		EnableOCI11:            false,
 	}

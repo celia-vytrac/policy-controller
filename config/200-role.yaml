@@ -41,3 +41,10 @@ rules:
     resources: ["configmaps"]
     resourceNames: ["config-sigstore-keys"]
     verbs: ["get", "list", "create", "update", "patch", "watch"]
+
+  # This is needed to create / patch ConfigMap that is created by the reconciler
+  # to consolidate various ClusterChartPolicy configuration into a policy ConfigMap.
+  - apiGroups: [""]
+    resources: ["configmaps"]
+    resourceNames: ["config-chart-policies"]
+    verbs: ["get", "list", "create", "update", "patch", "watch"]

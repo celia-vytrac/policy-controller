@@ -34,7 +34,7 @@ func (spec *ClusterImagePolicySpec) SetDefaults(_ context.Context) {
 		if authority.Name == "" {
 			spec.Authorities[i].Name = fmt.Sprintf("authority-%d", i)
 		}
-		if authority.Key == nil && authority.Static == nil && authority.Keyless != nil && authority.Keyless.CACert == nil && authority.Keyless.URL == nil {
+		if authority.Key == nil && authority.Static == nil && authority.Keyless != nil && authority.Keyless.CACert == nil && authority.Keyless.URL == nil && authority.Keyless.TrustRootRef == "" {
 			authority.Keyless.URL = apis.HTTPS("fulcio.sigstore.dev")
 		}
 	}

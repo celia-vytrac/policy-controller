@@ -59,10 +59,17 @@ rules:
     resources: ["customresourcedefinitions"]
     verbs: ["get", "update"]
     resourceNames: ["trustroots.policy.sigstore.dev"]
+  - apiGroups: ["apiextensions.k8s.io"]
+    resources: ["customresourcedefinitions"]
+    verbs: ["get", "update"]
+    resourceNames: ["clusterchartpolicies.policy.sigstore.dev"]
 
-  # Allow reconciliation of the ClusterImagePolicy and TrustRoot CRDs.
+  # Allow reconciliation of the ClusterImagePolicy, ClusterChartPolicy, and TrustRoot CRDs.
   - apiGroups: ["policy.sigstore.dev"]
     resources: ["clusterimagepolicies", "clusterimagepolicies/status"]
+    verbs: ["get", "list", "update", "watch", "patch"]
+  - apiGroups: ["policy.sigstore.dev"]
+    resources: ["clusterchartpolicies", "clusterchartpolicies/status"]
     verbs: ["get", "list", "update", "watch", "patch"]
   - apiGroups: ["policy.sigstore.dev"]
     resources: ["trustroots", "trustroots/status"]

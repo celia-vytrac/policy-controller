@@ -22,6 +22,8 @@ import (
 
 // Interface provides access to all the informers in this group version.
 type Interface interface {
+	// ClusterChartPolicies returns a ClusterChartPolicyInformer.
+	ClusterChartPolicies() ClusterChartPolicyInformer
 	// ClusterImagePolicies returns a ClusterImagePolicyInformer.
 	ClusterImagePolicies() ClusterImagePolicyInformer
 	// TrustRoots returns a TrustRootInformer.
@@ -37,6 +39,11 @@ type version struct {
 // New returns a new Interface.
 func New(f internalinterfaces.SharedInformerFactory, namespace string, tweakListOptions internalinterfaces.TweakListOptionsFunc) Interface {
 	return &version{factory: f, namespace: namespace, tweakListOptions: tweakListOptions}
+}
+
+// ClusterChartPolicies returns a ClusterChartPolicyInformer.
+func (v *version) ClusterChartPolicies() ClusterChartPolicyInformer {
+	return &clusterChartPolicyInformer{factory: v.factory, tweakListOptions: v.tweakListOptions}
 }
 
 // ClusterImagePolicies returns a ClusterImagePolicyInformer.

@@ -28,4 +28,9 @@ var (
 		Group:    GroupName,
 		Resource: "clusterimagepolicies",
 	}
+	// ClusterChartPolicyResource represents a ClusterChartPolicy
+	ClusterChartPolicyResource = schema.GroupResource{
+		Group:    GroupName,
+		Resource: "clusterchartpolicies",
+	}
 )

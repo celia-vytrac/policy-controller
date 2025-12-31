@@ -26,6 +26,10 @@ type FakePolicyV1alpha1 struct {
 	*testing.Fake
 }
 
+func (c *FakePolicyV1alpha1) ClusterChartPolicies() v1alpha1.ClusterChartPolicyInterface {
+	return &FakeClusterChartPolicies{c}
+}
+
 func (c *FakePolicyV1alpha1) ClusterImagePolicies() v1alpha1.ClusterImagePolicyInterface {
 	return &FakeClusterImagePolicies{c}
 }

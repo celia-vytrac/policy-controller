@@ -23,12 +23,14 @@ import (
 	"os"
 	"time"
 
+	argoduckv1 "github.com/sigstore/policy-controller/pkg/apis/duck/v1"
 	policyduckv1beta1 "github.com/sigstore/policy-controller/pkg/apis/duck/v1beta1"
 	"github.com/sigstore/policy-controller/pkg/apis/policy"
 	"github.com/sigstore/policy-controller/pkg/apis/policy/common"
 	"github.com/sigstore/policy-controller/pkg/apis/policy/v1alpha1"
 	"github.com/sigstore/policy-controller/pkg/apis/policy/v1beta1"
 	policycontrollerconfig "github.com/sigstore/policy-controller/pkg/config"
+	"github.com/sigstore/policy-controller/pkg/reconciler/clusterchartpolicy"
 	"github.com/sigstore/policy-controller/pkg/reconciler/clusterimagepolicy"
 	"github.com/sigstore/policy-controller/pkg/reconciler/trustroot"
 	admissionregistrationv1 "k8s.io/api/admissionregistration/v1"
@@ -137,6 +139,7 @@ func main() {
 
 	// Set the policy and trust root resync periods
 	ctx = clusterimagepolicy.ToContext(ctx, *policyResyncPeriod)
+	ctx = clusterchartpolicy.ToContext(ctx, *policyResyncPeriod)
 	ctx = pctuf.ToContext(ctx, *trustrootResyncPeriod)
 
 	// This must match the set of resources we configure in
@@ -154,6 +157,7 @@ func main() {
 		NewMutatingAdmissionController,
 		trustroot.NewController,
 		clusterimagepolicy.NewController,
+		clusterchartpolicy.NewController,
 		NewPolicyValidatingAdmissionController,
 		NewPolicyMutatingAdmissionController,
 		newConversionController,
@@ -210,11 +214,15 @@ var types = map[schema.GroupVersionKind]resourcesemantics.GenericCRD{
 
 	batchv1.SchemeGroupVersion.WithKind("CronJob"):      &crdNoStatusUpdatesOrDeletes{GenericCRD: &duckv1.CronJob{}},
 	batchv1beta1.SchemeGroupVersion.WithKind("CronJob"): &crdNoStatusUpdatesOrDeletes{GenericCRD: &duckv1.CronJob{}},
+
+	// ArgoCD Application for chart policy validation
+	argoduckv1.SchemeGroupVersion.WithKind("Application"): &crdNoStatusUpdatesOrDeletes{GenericCRD: &argoduckv1.Application{}},
 }
 
 var typesCIP = map[schema.GroupVersionKind]resourcesemantics.GenericCRD{
 	// v1alpha1
 	v1alpha1.SchemeGroupVersion.WithKind("ClusterImagePolicy"): &v1alpha1.ClusterImagePolicy{},
+	v1alpha1.SchemeGroupVersion.WithKind("ClusterChartPolicy"): &v1alpha1.ClusterChartPolicy{},
 	v1alpha1.SchemeGroupVersion.WithKind("TrustRoot"):          &v1alpha1.TrustRoot{},
 	// v1beta1
 	v1beta1.SchemeGroupVersion.WithKind("ClusterImagePolicy"): &v1beta1.ClusterImagePolicy{},
@@ -257,6 +265,7 @@ func NewValidatingAdmissionController(ctx context.Context, cmw configmap.Watcher
 			ctx = duckv1.WithPodValidator(ctx, validator.ValidatePod)
 			ctx = duckv1.WithPodSpecValidator(ctx, validator.ValidatePodSpecable)
 			ctx = duckv1.WithCronJobValidator(ctx, validator.ValidateCronJob)
+			ctx = argoduckv1.WithApplicationValidator(ctx, validator.ValidateApplicationDuck)
 			return ctx
 		},
 

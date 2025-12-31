@@ -24,4 +24,9 @@ data:
     #    EXAMPLE CONFIGURATION     #
     #                              #
     ################################
+    # Policy for images when no ClusterImagePolicy matches.
+    # Valid values: allow, warn, deny
     no-match-policy: warn
+    # Policy for charts when no ClusterChartPolicy matches.
+    # Valid values: allow, warn, deny
+    no-match-policy-charts: warn

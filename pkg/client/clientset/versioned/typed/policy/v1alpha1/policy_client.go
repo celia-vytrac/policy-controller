@@ -26,6 +26,7 @@ import (
 
 type PolicyV1alpha1Interface interface {
 	RESTClient() rest.Interface
+	ClusterChartPoliciesGetter
 	ClusterImagePoliciesGetter
 	TrustRootsGetter
 }
@@ -33,6 +34,10 @@ type PolicyV1alpha1Interface interface {
 // PolicyV1alpha1Client is used to interact with features provided by the policy.sigstore.dev group.
 type PolicyV1alpha1Client struct {
 	restClient rest.Interface
+}
+
+func (c *PolicyV1alpha1Client) ClusterChartPolicies() ClusterChartPolicyInterface {
+	return newClusterChartPolicies(c)
 }
 
 func (c *PolicyV1alpha1Client) ClusterImagePolicies() ClusterImagePolicyInterface {

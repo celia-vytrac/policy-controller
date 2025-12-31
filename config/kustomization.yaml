@@ -23,13 +23,16 @@ resources:
   - 201-rolebinding.yaml
   - 201-clusterrolebinding.yaml
   - 300-clusterimagepolicy.yaml
+  - 300-clusterchartpolicy.yaml
   - 300-trustroot.yaml
   - 400-webhook-service.yaml
   - 500-webhook-configuration.yaml
   - 501-policy-webhook-configurations.yaml
+  - 502-clusterchartpolicy-webhook-configurations.yaml
   - config-observability.yaml
   - config-logging.yaml
   - config-leader-election.yaml
   - config-image-policies.yaml
+  - config-chart-policies.yaml
   - config-sigstore-keys.yaml
   - config-policy-controller.yaml

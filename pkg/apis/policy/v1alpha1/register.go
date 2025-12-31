@@ -47,6 +47,8 @@ func addKnownTypes(scheme *runtime.Scheme) error {
 	scheme.AddKnownTypes(SchemeGroupVersion,
 		&ClusterImagePolicy{},
 		&ClusterImagePolicyList{},
+		&ClusterChartPolicy{},
+		&ClusterChartPolicyList{},
 		&TrustRoot{},
 		&TrustRootList{},
 	)
