@@ -86,6 +86,10 @@ func (l *Listers) GetClusterImagePolicyLister() policylisters.ClusterImagePolicy
 	return policylisters.NewClusterImagePolicyLister(l.indexerFor(&v1alpha1.ClusterImagePolicy{}))
 }
 
+func (l *Listers) GetClusterChartPolicyLister() policylisters.ClusterChartPolicyLister {
+	return policylisters.NewClusterChartPolicyLister(l.indexerFor(&v1alpha1.ClusterChartPolicy{}))
+}
+
 func (l *Listers) GetTrustRootLister() policylisters.TrustRootLister {
 	return policylisters.NewTrustRootLister(l.indexerFor(&v1alpha1.TrustRoot{}))
 }
